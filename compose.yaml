@@ -1,7 +1,6 @@
 services:
   vlt:
-    build: .
-    image: vlt:local
+    image: ghcr.io/stuart0002222/vlt:latest
     container_name: vlt
     restart: unless-stopped
     user: ${PUID}:${PGID}
@@ -22,6 +21,6 @@ services:
     security_opt:
       - no-new-privileges:true
     labels:
-      # Built locally, so there's no registry for What's Up Docker to check
+      # Private GHCR image; update with Dockge's Update button after a push
       - wud.watch=false
 networks: {}

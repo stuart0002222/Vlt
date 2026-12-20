@@ -17,6 +17,7 @@ A private, self-hosted archive for personal documents and projects. One Rust bin
 | `static/` | CSS, fonts and icon, compiled into the binary |
 | `migrations/` | Database schema |
 | `Dockerfile`, `compose.yaml`, `.env.example` | Container build and Dockge stack |
+| `.github/workflows/docker.yml` | Builds and publishes the image to GHCR |
 
 ## Settings
 
@@ -81,39 +82,25 @@ cargo test
 
 ## 4. Deploy to the server
 
-The server builds the image itself from the source, so you don't need Docker in WSL.
+GitHub Actions builds the image on every push to `master` and publishes it as `ghcr.io/stuart0002222/vlt:latest` (linux/amd64). The server only pulls it, so nothing is compiled there. Check the **Actions** tab shows a green run before deploying.
 
-**a. Copy the source to the server** (from WSL):
-
-```
-rsync -av --delete --exclude target --exclude dev-data --exclude .env ~/code/vlt/ stuart@192.168.0.67:~/vlt-src/
-```
-
-**b. On the server, create the data folders.** Check `id -u stuart` prints 1000 first. If not, use that number here and in `PUID`/`PGID`.
+**a. Create the data folders.** Check `id -u stuart` prints 1000 first. If not, use that number here and in `PUID`/`PGID`.
 
 ```
 sudo mkdir -p /mnt/Vault/Vlt /appdata/vlt && sudo chown 1000:1000 /mnt/Vault/Vlt /appdata/vlt
 ```
 
-**c. Put the source in your Dockge stacks folder.** This assumes `/opt/stacks`, Dockge's default. Use your own stacks path if it's different.
+**b. Log the server in to GHCR (once).** The repo is private, so the image is too. Create a GitHub classic personal access token with only the `read:packages` scope, then run this as the user Dockge's Docker runs as (usually root):
 
 ```
-sudo mkdir -p /opt/stacks/vlt && sudo rsync -a --delete --exclude .env ~/vlt-src/ /opt/stacks/vlt/
+sudo docker login ghcr.io -u stuart0002222
 ```
 
-**d. Create the `.env`.** Either paste the contents of `.env.example` into the `.env` box for the `vlt` stack in Dockge, or run:
+Paste the token when it asks for a password.
 
-```
-sudo cp -n /opt/stacks/vlt/.env.example /opt/stacks/vlt/.env
-```
+**c. Create the stack in Dockge.** Click **+ Compose**, name it `vlt`, paste `compose.yaml` into the compose box and `.env.example` into the `.env` box, then **Deploy**.
 
-**e. Build and start it.** Dockge's Update button pulls images, but this one is built locally, so build from the terminal:
-
-```
-cd /opt/stacks/vlt && docker compose up -d --build
-```
-
-The first build on the server takes several minutes. Then check it's healthy:
+**d. Check it's healthy:**
 
 ```
 docker ps --filter name=vlt --format "{{.Names}}: {{.Status}}" && docker logs vlt --tail 5
@@ -121,11 +108,11 @@ docker ps --filter name=vlt --format "{{.Names}}: {{.Status}}" && docker logs vl
 
 It should say `(healthy)` and `Vlt 0.1.0 is running`. Open **http://192.168.0.67:8020**.
 
-**f. NPM proxy host:** `vlt.spaghetservo.uk` → `http://192.168.0.67:8020`. Keep it on AdGuard and Tailscale only. Never add it to the Cloudflare tunnel.
+**e. NPM proxy host:** `vlt.spaghetservo.uk` → `http://192.168.0.67:8020`. Keep it on AdGuard and Tailscale only. Never add it to the Cloudflare tunnel.
 
 ### Updating later
 
-Repeat **a**, **c** and **e**. Your `.env` and data are left alone.
+Push to `master`, wait for the Actions run to go green, then press **Update** on the `vlt` stack in Dockge. Your `.env` and data are left alone.
 
 ## Container hardening
 
