@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Vlt{% endblock %}</title>
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<div class="shell">
+  <nav class="sidebar" aria-label="Main">
+    <a class="brand" href="/">
+      <span class="brand-mark" aria-hidden="true">V</span>
+      <span class="brand-name">Vlt</span>
+    </a>
+    <a class="nav-link{% if nav.is(Section::Home) %} active{% endif %}" href="/"{% if nav.is(Section::Home) %} aria-current="page"{% endif %}>Home</a>
+    <a class="nav-link{% if nav.is(Section::Documents) %} active{% endif %}" href="/documents"{% if nav.is(Section::Documents) %} aria-current="page"{% endif %}>Documents <span class="count">{{ nav.documents }}</span></a>
+    <a class="nav-link{% if nav.is(Section::Projects) %} active{% endif %}" href="/projects"{% if nav.is(Section::Projects) %} aria-current="page"{% endif %}>Projects <span class="count">{{ nav.projects }}</span></a>
+    <a class="nav-link{% if nav.is(Section::Inbox) %} active{% endif %}" href="/inbox"{% if nav.is(Section::Inbox) %} aria-current="page"{% endif %}>Inbox{% if nav.inbox > 0 %} <span class="count">{{ nav.inbox }}</span>{% endif %}</a>
+
+    <div class="nav-heading">Tags</div>
+    {% for tag in nav.tags %}
+    <a class="tag-link" href="/documents"><svg class="dot" viewBox="0 0 8 8" aria-hidden="true"><circle cx="4" cy="4" r="4" fill="{{ tag.colour }}"/></svg>{{ tag.name }}</a>
+    {% else %}
+    <p class="nav-empty">No tags yet</p>
+    {% endfor %}
+  </nav>
+
+  <main class="content">
+    <div class="toolbar">
+      <form class="search" action="/search" method="get" role="search">
+        <label class="visually-hidden" for="q">Search</label>
+        <input id="q" name="q" type="search" placeholder="Search documents, projects and file contents">
+      </form>
+      <a class="button" href="/projects">New project</a>
+      <a class="button primary" href="/inbox">Upload</a>
+    </div>
+    {% block content %}{% endblock %}
+  </main>
+</div>
+</body>
+</html>

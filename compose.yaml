@@ -1,0 +1,27 @@
+services:
+  vlt:
+    build: .
+    image: vlt:local
+    container_name: vlt
+    restart: unless-stopped
+    user: ${PUID}:${PGID}
+    ports:
+      - ${HOST_PORT}:8020
+    volumes:
+      - ${DATA_DIR}:/data
+      - ${STATE_DIR}:/state
+    environment:
+      VLT_OWNER_NAME: ${OWNER_NAME}
+      VLT_LOG: ${LOG_LEVEL}
+      TZ: ${TZ}
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    labels:
+      # Built locally, so there's no registry for What's Up Docker to check
+      - wud.watch=false
+networks: {}

@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Home · Vlt{% endblock %}
+{% block content %}
+<h1>{{ greeting }}</h1>
+
+<section class="block" aria-labelledby="recent-heading">
+  <div class="block-head">
+    <h2 id="recent-heading">Recent documents</h2>
+    <a href="/documents">View all</a>
+  </div>
+  {% if recent.is_empty() %}
+  <div class="empty">
+    <p><strong>No documents yet.</strong> Uploads arrive in build step 3. Your OneDrive documents go in once the documents list works in step 4.</p>
+  </div>
+  {% else %}
+  <div class="doc-grid">
+    {% for doc in recent %}
+    <a class="doc-card" href="/documents">
+      <div class="doc-thumb" aria-hidden="true">
+        <svg viewBox="0 0 64 84" width="64" height="84">
+          <rect width="64" height="84" rx="3" fill="#e6e8eb"/>
+          <rect x="8" y="10" width="29" height="4" fill="{{ doc.colour }}"/>
+          <rect x="8" y="19" width="48" height="3" fill="#b6bec7"/>
+          <rect x="8" y="27" width="48" height="3" fill="#b6bec7"/>
+          <rect x="8" y="35" width="34" height="3" fill="#b6bec7"/>
+        </svg>
+      </div>
+      <div class="doc-meta">
+        <span class="doc-title">{{ doc.title }}</span>
+        <span class="muted">{{ doc.issuer }} · {{ doc.date }}</span>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+  {% endif %}
+</section>
+
+<section class="block" aria-labelledby="projects-heading">
+  <div class="block-head">
+    <h2 id="projects-heading">Projects</h2>
+    <a href="/projects">View all</a>
+  </div>
+  {% if projects.is_empty() %}
+  <div class="empty">
+    <p><strong>No projects yet.</strong> Projects arrive in build step 9.</p>
+  </div>
+  {% else %}
+  <div class="project-grid">
+    {% for p in projects %}
+    <a class="project-card" href="/projects">
+      <div class="project-name"><span class="mono">{{ p.slug }}</span><span class="pill">Private</span></div>
+      <span class="project-desc">{{ p.description }}</span>
+      <div class="muted small"><span>{{ p.language }}</span> · <span>{{ p.updated }}</span></div>
+    </a>
+    {% endfor %}
+  </div>
+  {% endif %}
+</section>
+{% endblock %}
